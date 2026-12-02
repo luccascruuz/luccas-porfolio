@@ -1,215 +1,45 @@
 <!DOCTYPE html>
+<!--
+     _
+    | |   _   _  ___ ___ __ _ ___
+    | |  | | | |/ __/ __/ _` / __|
+    | |__| |_| | (_| (_| (_| \__ \
+    |_____\__,_|\___\___\__,_|___/
+
+    Olá, curioso(a)! / Hi there, curious one! 👋
+
+    Since you're reading the source, a few secrets / Já que você está lendo o código:
+      · Open the console / Abra o console:   luccas.help()
+      · ↑ ↑ ↓ ↓ ← → ← → B A
+      · Recruiter? Type "hire" anywhere on the page / Recrutador(a)? Digite "contrata"
+      · There's more. Try throwing things, staring, or clicking a lot. 😉
+-->
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The browser bar takes the page background; the site has no dark mode, so one color for both -->
+    <meta name="theme-color" content="#ffd99b">
+    <meta name="color-scheme" content="light">
     <meta name="description"
         content="Luccas Ribeiro Cruz — Software Engineer working with React, Next.js, TypeScript, Node.js and Java.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Luccas Ribeiro Cruz — Software Engineer">
     <meta property="og:description"
         content="Software Engineer working with React, Next.js, TypeScript, Node.js and Java.">
-    <link rel="stylesheet" type="text/css" href="src/css/style.css">
+    <!-- Runs before React so the page starts above the screen and slides in without flashing -->
     <script>
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("is-entering")
     </script>
-    <link rel="shortcut icon" href="src/image/pixelArtMe.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/pixelArtMe.ico" type="image/x-icon">
+    <link rel="author" href="/humans.txt">
     <title>Luccas Ribeiro Cruz</title>
 </head>
 
 <body>
-    <!-- Balls added on each click, bouncing in the background: soccer balls in Portuguese, American footballs in English -->
-    <canvas class="background-ball" id="backgroundBall" aria-hidden="true"></canvas>
-
-    <main class="home-section">
-        <button class="button-language" id="buttonLanguage">
-            <img class="flag" id="flagLanguage" src="src/image/Flag_of_Brazil.svg.png" alt="Mudar para português">
-        </button>
-
-        <div class="container-info">
-            <div class="container-title">
-                <div>
-                    <h1>Luccas Ribeiro Cruz</h1>
-                    <p class="subtitle">Software Engineer</p>
-                </div>
-                <div class="avatar-wrapper">
-                    <p class="speech-bubble" id="speechBubble" aria-live="polite" hidden></p>
-                    <button class="avatar" id="avatar" aria-label="Pixel art of Luccas. Click to say hi"
-                        data-i18n-aria-label="avatarLabel">
-                        <img src="src/image/pixelArtMe.png" class="image-pixel-me" alt="">
-                        <!-- Cover the lenses drawn in the image, so the eyes can be moved around inside them -->
-                        <span class="avatar-pixel avatar-eye-cover" style="--x: 5; --y: 9; --width: 5; --height: 3"></span>
-                        <span class="avatar-pixel avatar-eye-cover" style="--x: 12; --y: 9; --width: 5; --height: 3"></span>
-                        <span class="avatar-pixel avatar-eye" id="avatarEyeLeft" style="--x: 8; --y: 9"></span>
-                        <span class="avatar-pixel avatar-eye" id="avatarEyeRight" style="--x: 15; --y: 9"></span>
-                    </button>
-                </div>
-            </div>
-            <p><b data-i18n="skillsLabel">Skills:</b> React, Next.js, HTML, CSS, JavaScript, TypeScript, Node.js, Java</p>
-            <p><b data-i18n="educationLabel">Education:</b> <span data-i18n="education">Bachelor’s in Information
-                    Systems</span></p>
-            <div class="container-button">
-                <a class="button" href="https://github.com/luccascruuz" target="_blank" rel="noopener">GitHub</a>
-                <a class="button" href="https://www.linkedin.com/in/luccas-ribeiro-cruz/" target="_blank"
-                    rel="noopener">LinkedIn</a>
-                <button class="button" data-open="dialogExperience" data-i18n="experiences">Experiences</button>
-                <button class="button" data-open="dialogProjects" data-i18n="projects">Projects</button>
-            </div>
-        </div>
-    </main>
-
-    <dialog id="dialogProjects">
-        <div class="container-button-close">
-            <button class="button button-close" aria-label="Close" data-i18n-aria-label="close" data-close>✖</button>
-        </div>
-        <h2 class="title-dialog" data-i18n="projects">Projects</h2>
-        <div class="container-projects">
-            <a class="project-github" href="https://github.com/luccascruuz/dashboard-lagarto-covid" target="_blank"
-                rel="noopener">
-                <h3>Dashboard Lagarto Covid</h3>
-                <p data-i18n="projectDashboard">A dashboard of severe acute respiratory syndrome (SARS) cases among residents of
-                    Lagarto-SE from 2019 to today, comparing the COVID-19 pandemic with the following years. Built with
-                    Next.js (ISR + SWR) on top of an API also created by me, it shows weekly timelines, indicators, age
-                    groups and detected viruses in Recharts charts, with light/dark theme, data tables and CSV export.</p>
-            </a>
-
-            <a class="project-github" href="https://github.com/luccascruuz/APICovidLagartoSE" target="_blank"
-                rel="noopener">
-                <h3>API Covid Lagarto</h3>
-                <p data-i18n="projectApi">Node.js, Express and TypeScript API with SARS cases among residents of Lagarto-SE since
-                    2019, built from the Ministry of Health's open SIVEP-Gripe microdata (OpenDataSUS). A daily GitHub
-                    Actions job downloads only the years that changed, streams CSVs of up to 1.8 GB and replaces each
-                    year in MongoDB within a transaction. Hosted on Vercel, it offers weekly series with moving
-                    averages, year-over-year comparisons, Swagger docs and a status page.</p>
-            </a>
-
-            <a class="project-github" href="https://github.com/luccascruuz/artificial-artistry" target="_blank"
-                rel="noopener">
-                <h3>Artificial Artistry</h3>
-                <p data-i18n="projectArtistry">Node.js Telegram bot that turns any text the user sends into AI-generated
-                    images, delivered in a single album. The image provider is configurable (OpenAI GPT Image,
-                    Cloudflare Workers AI or Pollinations), and generation runs in the background so one slow request
-                    doesn't block other users, with per-user cooldown, an allowlist and specific error messages.</p>
-            </a>
-
-            <a class="project-github" href="https://github.com/luccascruuz/crud-java-spring" target="_blank"
-                rel="noopener">
-                <h3>CRUD Java + Spring Boot</h3>
-                <p data-i18n="projectCrud">Product CRUD REST API built with Java 21 and Spring Boot 3.5 on PostgreSQL,
-                    organized in controller, service and repository layers with DTOs, Bean Validation, Flyway
-                    migrations and error responses following RFC 9457 (Problem Details). Includes unit and controller
-                    tests with JUnit 5, Mockito and MockMvc, plus integration tests with Testcontainers.</p>
-            </a>
-
-            <a class="project-github" href="https://github.com/luccascruuz/portfolio-spider-man" target="_blank"
-                rel="noopener">
-                <h3 data-i18n="projectSpiderManTitle">Spider-Man Portfolio</h3>
-                <p data-i18n="projectSpiderMan">Responsive Spider-Man portfolio built with semantic HTML, CSS (Grid, Flexbox
-                    and variables) and vanilla JavaScript. It features an accessible mobile menu, a sticky header with a
-                    glass effect, active link highlighting and entrance animations via IntersectionObserver, native
-                    lazy loading, a validated contact form and sharing via the Web Share API.</p>
-            </a>
-
-            <a class="project-github" href="https://github.com/luccascruuz/create-csv-info-restaurants"
-                target="_blank" rel="noopener">
-                <h3 data-i18n="projectCsvTitle">CSV Creator with information about restaurants in the region</h3>
-                <p data-i18n="projectCsv">This system generates a CSV with information about restaurants in the area
-                    using the Google Maps API and creates a message using the OpenAI API for a potential job
-                    opportunity.</p>
-            </a>
-        </div>
-    </dialog>
-
-    <dialog id="dialogExperience">
-        <div class="container-button-close">
-            <button class="button button-close" aria-label="Close" data-i18n-aria-label="close" data-close>✖</button>
-        </div>
-        <h2 class="title-dialog" data-i18n="experiences">Experiences</h2>
-        <div class="container-experience">
-            <div>
-                <h3>GMTech — Software Engineer</h3>
-                <p class="company-period" data-i18n="gmtechDate">Mar 2026 – Present</p>
-                <p class="company-description" data-i18n="gmtechDescription">Web and mobile product development; main
-                    project: a children's educational game used in psychology clinics and schools.</p>
-                <ul>
-                    <li data-i18n="gmtech1">Took a children's educational game from the web to Android with Capacitor,
-                        now used in 3–4 child psychology clinics and 1 school that work with tablets.</li>
-                    <li data-i18n="gmtech2">Implemented an offline-first architecture, with local storage on the device
-                        and sync with the backend on reconnect, ensuring use in schools with unstable internet.</li>
-                    <li data-i18n="gmtech3">Redesigned the media and asset loading strategy, reducing the build size by
-                        ~55% and making loading almost 3 minutes faster.</li>
-                    <li data-i18n="gmtech4">Created E2E tests with Cypress and component tests with React Testing
-                        Library, running in the CI pipeline on GitHub Actions.</li>
-                    <li data-i18n="gmtech5">Built reusable components in React, Next.js and TypeScript integrated with
-                        the product's APIs.</li>
-                </ul>
-            </div>
-            <hr>
-            <div>
-                <a class="title-company-experience" href="https://www.stone.com.br/" target="_blank" rel="noopener">
-                    <h3>Stone — Software Engineer</h3>
-                </a>
-                <p class="company-period" data-i18n="stoneDate">Mar 2022 – Mar 2026</p>
-                <p class="company-description" data-i18n="stoneDescription">Payments fintech. Web platform for partners
-                    (merchants) to manage card machines and receivables prepayment.</p>
-                <ul>
-                    <li data-i18n="stone1">Built the web receivables prepayment flow in the daily, D+1 and D+0
-                        modalities, used by 10–15 thousand partners and responsible for ~R$ 2 million/week in web
-                        transactions.</li>
-                    <li data-i18n="stone2">Brought one-time prepayment from the app to the web; the new channel came to
-                        account for ~15% of one-time prepayments.</li>
-                    <li data-i18n="stone3">Raised unit test coverage (Jest) of critical financial flows from 15% to 100%,
-                        reducing the risk of regressions in production.</li>
-                    <li data-i18n="stone4">Developed the card machine management flows (equipment and paper roll
-                        requests, support and order tracking), reducing support tickets by 39%.</li>
-                    <li data-i18n="stone5">Worked on the micro-frontend architecture with Module Federation (Webpack) and
-                        migrated all ~17 screens of the card machine area to Stone's new Design System.</li>
-                    <li data-i18n="stone6">Instrumented the prepayment journey with analytics events (Amplitude),
-                        enabling the product team to measure conversion at each step of the funnel.</li>
-                    <li data-i18n="stone7">Implemented Conta Stone payment slip (boleto) generation in Go, maintained the
-                        legacy Angular dashboard (~2% of web users) and investigated production incidents with
-                        Datadog.</li>
-                </ul>
-            </div>
-            <hr>
-            <div>
-                <a class="title-company-experience" href="https://querodelivery.com/" target="_blank" rel="noopener">
-                    <h3>Quero Delivery — Front-end Developer</h3>
-                </a>
-                <p class="company-period" data-i18n="queroDate">Sep 2020 – Feb 2022</p>
-                <p class="company-description" data-i18n="queroDescription">Food delivery platform. Partner (restaurant)
-                    dashboard and internal admin dashboard.</p>
-                <ul>
-                    <li data-i18n="quero1">Developed and maintained the partners' order dashboard in React, Next.js and
-                        TypeScript, used by ~5 thousand establishments.</li>
-                    <li data-i18n="quero2">Made the dashboard responsive for the variety of devices used by the
-                        establishments, keeping critical actions accessible at any resolution.</li>
-                    <li data-i18n="quero3">Built the internal admin dashboard used by teams such as operations and fraud
-                        prevention to look up partner data without accessing their accounts.</li>
-                    <li data-i18n="quero4">Mentored an intern through their promotion to junior, teaching React
-                        fundamentals, the product's business rules and the company's code review standards.</li>
-                    <li data-i18n="quero5">Structured state management with Redux and Context API and reusable components
-                        with Styled Components, with unit tests in Jest.</li>
-                </ul>
-            </div>
-            <hr>
-            <div>
-                <a class="title-company-experience" href="https://sergipetec.org.br/" target="_blank" rel="noopener">
-                    <h3 data-i18n="sergipetecTitle">SergipeTec — Software Developer (Internship)</h3>
-                </a>
-                <p class="company-period" data-i18n="sergipetecDate">Jul 2020 – Sep 2020</p>
-                <p class="company-description" data-i18n="sergipetecDescription">Modernization of systems for the Sergipe
-                    State Treasury Department (SEFAZ-SE).</p>
-                <ul>
-                    <li data-i18n="sergipetec1">Rebuilt features of a legacy .NET system in a new architecture with Java
-                        and Spring Boot, developing services and REST endpoints.</li>
-                </ul>
-            </div>
-        </div>
-    </dialog>
-
-    <script src="src/js/index.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
 </body>
 
 </html>

@@ -1,0 +1,1167 @@
+:root {
+    /* Strong ease-out for anything entering, leaving or responding to a press */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    /* No gray flash on tap: every control has its own :active feedback */
+    -webkit-tap-highlight-color: transparent;
+    /* No font inflation when the phone turns to landscape */
+    -webkit-text-size-adjust: 100%;
+}
+
+/*
+ * Taps fire right away, without waiting to see if it's a double-tap zoom. The whole page is a tap
+ * target (each tap adds a ball) and the avatar is meant to be tapped repeatedly, so double-tap zoom
+ * would keep firing by accident. Pinch zoom still works. Set on the dialog too because touch-action
+ * stops at scroll containers.
+ */
+html,
+dialog {
+    touch-action: manipulation;
+}
+
+/* Lock the page behind an open window (the terminal floats over the page and leaves it usable) */
+html:has(dialog:modal) {
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: #ffd99b;
+    font-family: monospace;
+    font-size: 16px;
+}
+
+dialog {
+    border-radius: 1rem;
+    border: 4px solid #000;
+    width: 50%;
+    /* Scrolling to the end of the window bounces inside it instead of moving the page behind */
+    overscroll-behavior: contain;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 2rem;
+    margin: 0;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+h3 {
+    font-size: 1.15rem;
+}
+
+.button {
+    display: block;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.2rem;
+    border-bottom: 2px solid #000;
+    border-right: 2px solid #000;
+    border-top: 2px solid gray;
+    border-left: 2px solid gray;
+    background: #f0f0f0;
+    color: #000;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        box-shadow 160ms ease,
+        transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .button:hover {
+        box-shadow: 3px 3px 6px #000;
+    }
+}
+
+/* Long-press on a control doesn't select its label */
+.button,
+.button-language,
+.avatar {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ...or offer to save the flag, which is a button here */
+.button-language img {
+    -webkit-touch-callout: none;
+}
+
+/* Press feedback on everything clickable */
+.button:active,
+.button-language:active,
+.avatar:active {
+    transform: scale(0.97);
+}
+
+/* Large cards: the same 0.97 would shrink them by many pixels, so they press in more subtly */
+.project-github:active {
+    transform: scale(0.99);
+}
+
+/* Like the old-OS buttons the bevel comes from: pressing flips the light and dark edges and drops the shadow */
+.button:active {
+    border-color: #000 gray gray #000;
+    box-shadow: none;
+}
+
+.background-ball {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.button-language {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+}
+
+.flag {
+    display: block;
+    width: 70px;
+    height: 50px;
+    transform-origin: bottom center;
+    /*
+     * A few hops hint that the flag can be clicked, then it rests. The -2s delay puts the first hop
+     * at 2.8s, after the card has stopped swinging, so it never competes with the entrance.
+     * Then it hops every 6s, three times in all.
+     */
+    animation:
+        hop-height 6s -2s 3,
+        hop-tilt 6s -2s 3;
+}
+
+/* A 6s cycle: still until 80%, the hop itself from 80% to 95% (0.9s) */
+@keyframes hop-height {
+    0%, 80% {
+        translate: 0 0;
+        animation-timing-function: cubic-bezier(.33, .66, .66, 1);
+    }
+    87.5% {
+        translate: 0 -10px;
+        animation-timing-function: cubic-bezier(.33, 0, .66, .33);
+    }
+    95%, 100% {
+        translate: 0 0;
+    }
+}
+
+@keyframes hop-tilt {
+    0%, 80% {
+        rotate: 0deg;
+        animation-timing-function: ease-out;
+    }
+    83.75% {
+        rotate: -8deg;
+        animation-timing-function: ease-in-out;
+    }
+    91.25% {
+        rotate: 8deg;
+        animation-timing-function: ease-in;
+    }
+    95%, 100% {
+        rotate: 0deg;
+    }
+}
+
+@keyframes flag-wave {
+    0%, 100% {
+        transform: none;
+    }
+    20% {
+        transform: rotate(-4deg) skewY(3deg);
+    }
+    45% {
+        transform: rotate(3deg) skewY(-2deg);
+    }
+    70% {
+        transform: rotate(-2deg) skewY(1deg);
+    }
+    85% {
+        transform: rotate(1deg);
+    }
+}
+
+.button-language:focus-visible .flag {
+    transform-origin: left center;
+    animation: flag-wave 1s ease-in-out infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .button-language:hover .flag {
+        transform-origin: left center;
+        animation: flag-wave 1s ease-in-out infinite;
+    }
+}
+
+/* A popover, so the outlines sit in the top layer above an open dialog */
+.zoom-layer {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.zoom-layer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.zoom-outline {
+    fill: none;
+    stroke: #000;
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+}
+
+/* While the outline grows the window is hidden, but the page already dims behind it */
+dialog.is-zooming {
+    opacity: 0;
+}
+
+dialog.is-zooming::backdrop {
+    animation: fade-in .35s var(--ease-out);
+}
+
+dialog[open]::backdrop {
+    background: rgba(0, 0, 0, .4);
+    backdrop-filter: blur(3px);
+}
+
+dialog[open]:not(.is-zooming) {
+    animation: fade-in .15s var(--ease-out);
+}
+
+/* Same animation as while zooming, so it carries on instead of restarting (and plays alone with reduced motion) */
+dialog[open]:not(.is-zooming)::backdrop {
+    animation: fade-in .35s var(--ease-out);
+}
+
+dialog[open].is-closing::backdrop {
+    animation: fade-out .25s var(--ease-out) forwards;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+/* Reduced motion keeps the fades, which help notice what appeared, and drops the movement */
+@media (prefers-reduced-motion: reduce) {
+    .button,
+    .button-language {
+        transition: box-shadow 160ms ease;
+    }
+
+    .button:active,
+    .button-language:active,
+    .project-github:active,
+    .avatar:active {
+        transform: none;
+    }
+
+    .flag,
+    .button-language:hover .flag,
+    .button-language:focus-visible .flag {
+        animation: none;
+    }
+}
+
+.is-switching-language,
+.is-entering {
+    overflow: hidden;
+}
+
+.is-entering .home-section {
+    transform: translateY(-100vh);
+}
+
+.home-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 1.5rem;
+    gap: 1rem;
+}
+
+.container-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+    margin-bottom: 1.5rem;
+}
+
+.subtitle {
+    margin: 0.5rem 0 0;
+}
+
+.avatar-wrapper {
+    position: relative;
+}
+
+.avatar {
+    position: relative;
+    display: block;
+    width: 125px;
+    height: 125px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform 160ms var(--ease-out);
+}
+
+/*
+ * The canvas spills 4 art pixels past each side of the button, so the character can lean out of
+ * the window. Its low resolution is scaled up without smoothing, keeping every block sharp.
+ */
+.avatar-scene {
+    position: absolute;
+    top: calc(-4 / 22 * 100%);
+    left: calc(-4 / 22 * 100%);
+    width: calc(30 / 22 * 100%);
+    height: calc(30 / 22 * 100%);
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.speech-bubble {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: calc(100% + 14px);
+    width: max-content;
+    max-width: 220px;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 3px solid #000;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 3px 3px 0 #000;
+    /* Grows out of the tail (12px wide, 28px from the right, 9px below) */
+    transform-origin: calc(100% - 34px) calc(100% + 9px);
+    animation: speech-bubble-pop .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.speech-bubble::after {
+    content: "";
+    position: absolute;
+    right: 28px;
+    bottom: -9px;
+    width: 12px;
+    height: 12px;
+    border-right: 3px solid #000;
+    border-bottom: 3px solid #000;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+/* Leaves faster than it came (150ms vs 300ms), toward the tail it grew from */
+.speech-bubble.is-leaving {
+    animation: speech-bubble-leave .15s var(--ease-out) forwards;
+}
+
+.speech-text {
+    display: block;
+}
+
+/* A new message in a bubble already on screen: the blur blends the old and new text into one change */
+.speech-text.is-swapping {
+    animation: speech-text-swap .2s ease;
+}
+
+@keyframes speech-bubble-pop {
+    from {
+        opacity: 0;
+        transform: scale(.9);
+    }
+}
+
+@keyframes speech-bubble-leave {
+    to {
+        opacity: 0;
+        transform: scale(.97);
+    }
+}
+
+@keyframes speech-text-swap {
+    from {
+        filter: blur(2px);
+        opacity: .4;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speech-bubble {
+        animation: fade-in .15s var(--ease-out);
+    }
+
+    .speech-bubble.is-leaving {
+        animation: fade-out .15s var(--ease-out) forwards;
+    }
+
+    .speech-text.is-swapping {
+        animation: fade-in .15s ease;
+    }
+}
+
+.container-info {
+    /* The terminal button hangs on its corner */
+    position: relative;
+    background: white;
+    padding: 2rem 1.5rem;
+    border-radius: 1rem;
+    border: 4px solid #000;
+}
+
+.container-button {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.container-button-close {
+    display: flex;
+    justify-content: right;
+}
+
+.button-close {
+    width: 2rem;
+}
+
+.title-dialog {
+    text-align: center;
+}
+
+.container-experience {
+    padding: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .title-company-experience:hover {
+        text-decoration: underline;
+    }
+}
+
+.company-period {
+    font-weight: bold;
+}
+
+.company-description {
+    font-style: italic;
+}
+
+.container-projects {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.project-github {
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    border: 2px solid #000;
+    text-align: center;
+    transition:
+        box-shadow 200ms ease,
+        transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .project-github:hover {
+        box-shadow: 6px 6px 9px #000;
+    }
+}
+
+.swing-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.swing-letter {
+    display: inline-block;
+}
+
+.is-swinging .swing-letter,
+.is-swinging .avatar,
+.is-swinging .container-button .button,
+.is-swinging .terminal-button {
+    transform-origin: top center;
+    animation:
+        swing var(--swing-duration, 1.6s) var(--swing-delay, 0ms) both,
+        sway var(--sway-duration, 1.6s) var(--sway-delay, 0ms) both;
+}
+
+/* The oscillation fades out within ~3 swings; smaller movements would be under a pixel */
+@keyframes swing {
+    0% {
+        translate: 0 0;
+        scale: 1;
+        animation-timing-function: ease-out;
+    }
+    17% {
+        translate: 0 calc(var(--swing-strength) * var(--swing-direction, 1) * 1px);
+        scale: 1.06;
+        animation-timing-function: ease-in-out;
+    }
+    43% {
+        translate: 0 calc(var(--swing-strength) * var(--swing-direction, 1) * -0.65px);
+        animation-timing-function: ease-in-out;
+    }
+    69% {
+        translate: 0 calc(var(--swing-strength) * var(--swing-direction, 1) * 0.4px);
+        scale: 1.03;
+        animation-timing-function: ease-in-out;
+    }
+    100% {
+        translate: 0 0;
+        scale: 1;
+    }
+}
+
+@keyframes sway {
+    0% {
+        rotate: 0deg;
+        animation-timing-function: ease-out;
+    }
+    21% {
+        rotate: calc(var(--sway-angle) * 1deg);
+        animation-timing-function: ease-in-out;
+    }
+    49% {
+        rotate: calc(var(--sway-angle) * -0.6deg);
+        animation-timing-function: ease-in-out;
+    }
+    76% {
+        rotate: calc(var(--sway-angle) * 0.35deg);
+        animation-timing-function: ease-in-out;
+    }
+    100% {
+        rotate: 0deg;
+    }
+}
+
+@media (max-width: 991px) {
+    dialog {
+        width: 100%;
+    }
+
+    .container-title {
+        gap: 1.5rem;
+    }
+
+    .avatar {
+        width: 75px;
+        height: 75px;
+    }
+
+    .container-button {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .container-projects {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Easter eggs ---------- */
+
+/* An open hand over a ball hints that it can be picked up; a closed one while holding it */
+html.is-over-ball {
+    cursor: grab;
+}
+
+html.is-holding-ball,
+html.is-holding-ball * {
+    cursor: grabbing !important;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Windows are dragged by their title, like in old operating systems */
+.title-dialog {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.title-dialog:active {
+    cursor: grabbing;
+}
+
+/* Asleep after a while without input: z's float up out of the window */
+.sleep-z {
+    position: absolute;
+    z-index: 1;
+    top: -6px;
+    right: -10px;
+    font: bold 14px monospace;
+    pointer-events: none;
+}
+
+.sleep-z span {
+    position: absolute;
+    opacity: 0;
+    animation: snore 2.4s ease-out infinite;
+}
+
+.sleep-z span:nth-child(2) {
+    font-size: 18px;
+    animation-delay: .8s;
+}
+
+.sleep-z span:nth-child(3) {
+    font-size: 22px;
+    animation-delay: 1.6s;
+}
+
+@keyframes snore {
+    0% {
+        opacity: 0;
+        translate: 0 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        translate: 16px -40px;
+    }
+}
+
+/* Juggling: the ball goes up and comes back down on his head, five times */
+.kick-up-ball {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 88%;
+    width: 28px;
+    height: 28px;
+    image-rendering: pixelated;
+    pointer-events: none;
+    animation: kick-up-ball .55s 5;
+}
+
+@keyframes kick-up-ball {
+    0% {
+        translate: -50% 0;
+        rotate: 0deg;
+        animation-timing-function: cubic-bezier(.33, .66, .66, 1);
+    }
+    50% {
+        translate: -50% -80px;
+        rotate: 180deg;
+        animation-timing-function: cubic-bezier(.33, 0, .66, .33);
+    }
+    100% {
+        translate: -50% 0;
+        rotate: 360deg;
+    }
+}
+
+/* ...and the head nods up into it every time it lands */
+.is-kick-ups .avatar-scene {
+    animation: head-bump .55s 5;
+}
+
+@keyframes head-bump {
+    0% {
+        translate: 0 -4px;
+        animation-timing-function: ease-out;
+    }
+    15%, 85% {
+        translate: 0 0;
+        animation-timing-function: ease-in;
+    }
+    100% {
+        translate: 0 -4px;
+    }
+}
+
+/* Startled by too many balls */
+.is-scared .avatar-scene {
+    animation: avatar-shake .5s ease-out;
+}
+
+@keyframes avatar-shake {
+    0%, 100% {
+        translate: 0 0;
+    }
+    15% {
+        translate: -5px -3px;
+    }
+    30% {
+        translate: 5px 0;
+    }
+    45% {
+        translate: -4px 0;
+    }
+    60% {
+        translate: 3px 0;
+    }
+    80% {
+        translate: -1px 0;
+    }
+}
+
+/* The elevator broke down: a sign with warning stripes */
+.elevator-sign {
+    position: fixed;
+    z-index: 20;
+    top: 1.5rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: .5rem 1rem;
+    border: 6px solid;
+    border-image: repeating-linear-gradient(45deg, #111 0 8px, #ffd400 8px 16px) 6;
+    background: #ffd400;
+    color: #000;
+    font: bold 1.1rem monospace;
+    white-space: nowrap;
+    box-shadow: 4px 4px 0 #000;
+    transform-origin: top center;
+    animation: speech-bubble-pop .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* A triple click on the name snaps the strings: the letters fall, bounce once, and climb back */
+.swing-letter.is-falling,
+.is-swinging .swing-letter.is-falling {
+    transform-origin: center;
+    animation: letter-fall 2.8s var(--fall-delay, 0ms) both;
+}
+
+@keyframes letter-fall {
+    0% {
+        translate: 0 0;
+        rotate: 0deg;
+        animation-timing-function: cubic-bezier(.55, 0, 1, .45);
+    }
+    25% {
+        translate: var(--fall-x) var(--fall-distance);
+        rotate: var(--fall-rotate);
+        animation-timing-function: cubic-bezier(.33, .66, .66, 1);
+    }
+    31% {
+        translate: var(--fall-x) calc(var(--fall-distance) - 14px);
+        animation-timing-function: cubic-bezier(.33, 0, .66, .33);
+    }
+    37%, 68% {
+        translate: var(--fall-x) var(--fall-distance);
+        rotate: var(--fall-rotate);
+        animation-timing-function: cubic-bezier(.34, 1.3, .64, 1);
+    }
+    100% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sleep-z span {
+        animation-name: fade-in-out;
+    }
+
+    .elevator-sign {
+        animation: fade-in .15s var(--ease-out);
+    }
+}
+
+@keyframes fade-in-out {
+    0%, 100% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ---------- Terminal ---------- */
+
+/* A tiny pixel-art terminal hanging on the top right corner of the card */
+.terminal-button {
+    position: absolute;
+    z-index: 2;
+    top: .75rem;
+    right: .75rem;
+    padding: 0;
+    border: none;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+        filter 160ms ease,
+        transform 160ms var(--ease-out);
+}
+
+.terminal-icon {
+    width: 40px;
+    height: 35px;
+}
+
+/* A hard pixel shadow instead of a blurred one, so it stays pixel art */
+@media (hover: hover) and (pointer: fine) {
+    .terminal-button:hover {
+        filter: drop-shadow(3px 3px 0 #000);
+    }
+}
+
+.terminal-button:active {
+    transform: scale(.94);
+    filter: none;
+}
+
+.terminal-icon-cursor {
+    animation: cursor-blink 1s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Floats in a corner without dimming the page, so the commands can be seen working */
+.terminal {
+    position: fixed;
+    inset: auto 1.5rem 1.5rem auto;
+    width: min(34rem, calc(100% - 3rem));
+    height: min(24rem, calc(100% - 3rem));
+    margin: 0;
+    padding: 0;
+    border: 4px solid #000;
+    border-radius: .5rem;
+    /* Above the card and its terminal button, below the window zoom outlines */
+    z-index: 5;
+    background: #0d0f0d;
+    color: #4dff88;
+    box-shadow: 6px 6px 0 #000;
+    overflow: hidden;
+}
+
+.terminal[open] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+}
+
+/* The title bar: the title and the close button share the first row */
+.terminal .title-dialog,
+.terminal .container-button-close {
+    grid-row: 1;
+    background: #f0f0f0;
+    border-bottom: 3px solid #000;
+}
+
+.terminal .title-dialog {
+    grid-column: 1;
+    margin: 0;
+    padding: .35rem .75rem;
+    color: #000;
+    font-size: 1rem;
+    text-align: left;
+}
+
+.terminal .container-button-close {
+    grid-column: 2;
+    align-items: center;
+    padding: 0 .4rem;
+}
+
+.terminal .button-close {
+    width: 1.75rem;
+    padding: 0;
+    font-size: .75rem;
+}
+
+/* Scanlines and a soft glow, like an old monitor */
+.terminal-screen {
+    grid-column: 1 / -1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .75rem;
+    font: 14px/1.5 monospace;
+    text-shadow: 0 0 4px rgba(77, 255, 136, .45);
+    background-image: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .28) 2px 3px);
+}
+
+.terminal-line {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.terminal-line.is-input,
+.terminal-typed {
+    color: #e8ffe8;
+}
+
+.terminal-line.is-error {
+    color: #ff6b6b;
+}
+
+.terminal-line.is-muted {
+    color: #3a9e5c;
+}
+
+.terminal-prompt,
+.terminal-heading {
+    color: #ffd99b;
+}
+
+/* Keeps the space after the "$", which a flex item would otherwise drop */
+.terminal-prompt {
+    white-space: pre;
+}
+
+.terminal-help {
+    margin: .25rem 0 .5rem;
+}
+
+.terminal-heading {
+    margin: .5rem 0 .15rem;
+    text-transform: uppercase;
+}
+
+.terminal-help-row {
+    display: flex;
+    gap: .75rem;
+    margin: 0;
+}
+
+/* Every command in the help can be clicked instead of typed */
+.terminal-command {
+    min-width: 11ch;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .terminal-command:hover {
+        background: #4dff88;
+        color: #0d0f0d;
+        text-shadow: none;
+    }
+}
+
+.terminal-input-line {
+    position: relative;
+    display: flex;
+    cursor: text;
+}
+
+.terminal-typed {
+    white-space: pre;
+}
+
+/* A block cursor over the character it sits on; outlined while the terminal isn't focused */
+.terminal-cursor {
+    outline: 1px solid #4dff88;
+    outline-offset: -1px;
+}
+
+.terminal-cursor.is-blinking {
+    outline: none;
+    background: #4dff88;
+    color: #0d0f0d;
+    text-shadow: none;
+    animation: cursor-block 1s steps(1) infinite;
+}
+
+@keyframes cursor-block {
+    50% {
+        background: transparent;
+        color: #e8ffe8;
+    }
+}
+
+/* The real input, invisible on top of the line: it takes the typing, the line above shows it */
+.terminal-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    /* 16px keeps phones from zooming in when it gets the focus */
+    font: 16px monospace;
+}
+
+@media (max-width: 600px) {
+    .terminal {
+        inset: auto .5rem .5rem .5rem;
+        width: auto;
+        height: min(22rem, 55svh);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-icon-cursor,
+    .terminal-cursor.is-blinking {
+        animation: none;
+    }
+}
+
+/* ---------- LUC.IA, the AI in the terminal's "ia" folder ---------- */
+
+.terminal-line.is-ai,
+.terminal-ai-name {
+    color: #7fd8ff;
+}
+
+.terminal-ai-name {
+    font-weight: bold;
+}
+
+.terminal-line.is-hack {
+    color: #ff4d4d;
+    font-weight: bold;
+}
+
+/* "…" growing one dot at a time while LUC.IA types */
+.terminal-typing::after {
+    content: "...";
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    vertical-align: bottom;
+    animation: typing-dots 1.2s steps(4, jump-none) infinite;
+}
+
+@keyframes typing-dots {
+    to {
+        width: 3ch;
+    }
+}
+
+/* The takeover: everything shakes and the card glitches. At most one flash a second. */
+html.is-glitching .home-section {
+    animation: glitch-shake .3s steps(3) infinite;
+}
+
+html.is-glitching .container-info {
+    animation: glitch-color 1s steps(1) infinite;
+}
+
+html.is-glitching .terminal {
+    border-color: #ff4d4d;
+    animation: glitch-shake .25s steps(3) infinite reverse;
+}
+
+@keyframes glitch-shake {
+    0%, 100% {
+        translate: 0 0;
+    }
+    20% {
+        translate: -6px 2px;
+    }
+    40% {
+        translate: 5px -3px;
+    }
+    60% {
+        translate: -3px -2px;
+    }
+    80% {
+        translate: 4px 3px;
+    }
+}
+
+@keyframes glitch-color {
+    0%, 100% {
+        filter: none;
+        clip-path: none;
+    }
+    40% {
+        filter: invert(1) hue-rotate(180deg);
+    }
+    50% {
+        filter: none;
+        clip-path: inset(20% 0 45% 0);
+    }
+    70% {
+        filter: contrast(1.6) saturate(4) hue-rotate(90deg);
+    }
+}
+
+/* After the takeover: a bare page in the browser's default look, as if the site had no styles left */
+.wiped-page {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    margin: 0;
+    padding: 8px;
+    overflow: auto;
+    background: #fff;
+    color: #000;
+    font: 16px/normal "Times New Roman", Times, serif;
+}
+
+.wiped-page h1 {
+    margin: .67em 0;
+    font-size: 2em;
+}
+
+.wiped-page p {
+    margin: 1em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-typing::after {
+        width: 3ch;
+        animation: none;
+    }
+}

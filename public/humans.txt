@@ -1,0 +1,18 @@
+/* TEAM */
+    Developer: Luccas Ribeiro Cruz
+    Role: Software Engineer
+    GitHub: https://github.com/luccascruuz
+    LinkedIn: https://www.linkedin.com/in/luccas-ribeiro-cruz/
+    Location: Sergipe, Brasil
+
+/* THANKS */
+    Você, por ler até aqui. / You, for reading this far.
+
+/* SITE */
+    Standards: HTML, CSS, TypeScript
+    Components: React, Vite
+    Pixel art, 3D window and ball physics: hand-made, no libraries
+    Language: Português / English
+
+/* PSST */
+    Recruiter? Type "hire" on the page. / Recrutador(a)? Digite "contrata" na página. 😉

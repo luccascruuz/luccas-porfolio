@@ -1,0 +1,6 @@
+# Hi, robot! 🤖
+# And hi, human reading robots.txt: you're exactly the kind of curious I like.
+# Try typing "pix" on the page. / Tente digitar "pix" na página.
+
+User-agent: *
+Allow: /
