@@ -1,17 +1,10 @@
-/**
- * The 22×22 pixel art of the avatar, and everything that can be drawn over it: eyes that move
- * inside the sunglasses, the face without the sunglasses, a tie and a graduation cap.
- * Shared by the 3D scene of the avatar and by the favicon.
- */
 
 export type Color = readonly [number, number, number]
 type Point = { x: number; y: number }
 
 export const ART_GRID = 22
 
-/** What the character looks like right now */
 export type Look = {
-    /** Pixel each eye looks at, one per lens */
     eyes: Point[]
     eyesClosed: boolean
     glassesOff: boolean
@@ -30,7 +23,6 @@ export const DEFAULT_LOOK: Look = {
     cap: false,
 }
 
-/** Lens areas painted over the art, so the eyes can move inside the sunglasses */
 const LENSES = [
     { x: 5, y: 9, width: 5, height: 3 },
     { x: 12, y: 9, width: 5, height: 3 },
@@ -38,13 +30,11 @@ const LENSES = [
 const LENS_COLOR: Color = [0x27, 0x24, 0x10]
 const LENS_GLINT: Color = [0xff, 0xff, 0xff]
 
-/** The top bar of the sunglasses, where the eyebrows are without them */
 const GLASSES_BAR = { row: 8, from: 4, to: 17 }
 const EYEBROWS = [
     { from: 5, to: 8 },
     { from: 13, to: 16 },
 ]
-/** Pixels of the art that hold the skin and the hair colors */
 const SKIN_SAMPLE = { x: 8, y: 12 }
 const HAIR_SAMPLE = { x: 6, y: 5 }
 const EYE_ROW = 10
@@ -66,13 +56,11 @@ function capPixel(column: number, row: number): Color | null {
     return null
 }
 
-/** Below the white collar of the shirt */
 function tiePixel(column: number, row: number): Color | null {
     if (column < 10 || column > 11 || row < 19) return null
     return row === 21 ? TIE_SHADOW : TIE
 }
 
-/** Color of one pixel of the art, dressed as `look` says */
 export function lookPixel(art: Color[][], column: number, row: number, look: Look): Color {
     if (look.cap) {
         const color = capPixel(column, row)
@@ -95,7 +83,6 @@ export function lookPixel(art: Color[][], column: number, row: number, look: Loo
         }
         if (lensIndex === -1) return art[row][column]
 
-        // A white eye three pixels wide, with the pupil following the pointer inside it
         const lens = LENSES[lensIndex]
         const isEye = row === EYE_ROW && column > lens.x && column < lens.x + lens.width - 1
         if (!isEye) return skin
@@ -112,7 +99,6 @@ export function lookPixel(art: Color[][], column: number, row: number, look: Loo
     return art[row][column]
 }
 
-/** Reads the art into a 22×22 grid of colors, sampling the middle of each pixel */
 export function loadPixelArt(source: string): Promise<Color[][]> {
     return new Promise((resolve, reject) => {
         const image = new Image()

@@ -1,6 +1,5 @@
 import type { Language } from "../i18n/translations"
 
-/** What the commands do on the page; the App provides them */
 export type CommandActions = {
     hire: () => void
     cap: () => void
@@ -16,14 +15,11 @@ export type CommandAction = keyof CommandActions
 
 type Command = {
     action: CommandAction
-    /** The command's name in each language; both names work in both */
     names: Record<Language, string>
     description: Record<Language, string>
-    /** Example argument, shown in the help */
     argument?: string
 }
 
-/** The commands of the terminal and of the `luccas` object in the console */
 export const COMMANDS: Command[] = [
     { action: "hire", names: { en: "hire", pt: "contratar" }, description: { en: "suit and tie 💼", pt: "terno e gravata 💼" } },
     { action: "cap", names: { en: "ufs", pt: "ufs" }, description: { en: "graduation cap 🎓", pt: "capelo de formatura 🎓" } },
@@ -48,7 +44,6 @@ export function findCommand(name: string) {
     return COMMANDS.find((command) => command.names.en === lowerName || command.names.pt === lowerName)
 }
 
-/** Runs a command with its argument, if it takes one */
 export function runCommand(actions: CommandActions, action: CommandAction, argument?: unknown) {
     if (action === "balls") {
         const count = Math.floor(Number(argument)) || DEFAULT_BALL_COUNT

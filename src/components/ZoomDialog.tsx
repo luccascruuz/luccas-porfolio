@@ -11,9 +11,7 @@ import {
 } from "../lib/windowZoom"
 
 const FADE_OUT_DURATION = 150
-/** The window shows up just before its outline lands, so the hand-off reads as one gesture */
 const REVEAL_AT = 0.8
-/** Part of a dragged window that always stays on screen, so it can be grabbed back */
 const KEEP_VISIBLE = 80
 
 export type ZoomDialogHandle = {
@@ -25,24 +23,13 @@ export type ZoomDialogHandle = {
 type ZoomDialogProps = {
     ref?: Ref<ZoomDialogHandle>
     title: string
-    /** The button that opens the dialog: the window grows out of it and goes back into it */
     openerRef: RefObject<HTMLElement | null>
-    /**
-     * A modal window dims the page and holds the focus. A non-modal one floats over the page,
-     * which stays usable behind it, and closes with Esc while the focus is inside it.
-     */
     modal?: boolean
-    /** Never changes, so React never touches the animation classes added to the element */
     className?: string
-    /** Called once the window is open, e.g. to move the focus into it */
     onOpen?: () => void
     children: ReactNode
 }
 
-/**
- * A native <dialog> that opens and closes like a window in old operating systems.
- * The animation classes are toggled on the element directly: React sets its className only once.
- */
 export function ZoomDialog({ ref, title, openerRef, modal = true, className, onOpen, children }: ZoomDialogProps) {
     const { t } = useLanguage()
     const dialogRef = useRef<HTMLDialogElement>(null)
@@ -57,7 +44,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
         if (dialog) dialog.style.translate = x === 0 && y === 0 ? "" : `${x}px ${y}px`
     }
 
-    /** The window is dragged by its title, like in old operating systems */
     function handleTitlePointerDown(event: ReactPointerEvent<HTMLElement>) {
         const dialog = dialogRef.current
         if (event.button !== 0 || !dialog || dialog.classList.contains("is-closing")) return
@@ -77,7 +63,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
         if (!drag || drag.pointerId !== event.pointerId) return
         let deltaX = event.clientX - drag.startX
         let deltaY = event.clientY - drag.startY
-        // Keeps the title reachable: never above the screen, and a piece always inside it
         deltaX = Math.max(KEEP_VISIBLE - drag.rect.right, Math.min(window.innerWidth - KEEP_VISIBLE - drag.rect.left, deltaX))
         deltaY = Math.max(-drag.rect.top, Math.min(window.innerHeight - KEEP_VISIBLE - drag.rect.top, deltaY))
         moveTo(drag.offsetX + deltaX, drag.offsetY + deltaY)
@@ -99,7 +84,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
                 onOpen?.()
             }
 
-            // With reduced motion the CSS still fades the dialog in, without the zoom
             if (prefersReducedMotion() || !opener) {
                 show()
                 return
@@ -118,7 +102,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
                 zoom.finished,
                 new Promise((resolve) => setTimeout(resolve, ZOOM_OPEN_DURATION * REVEAL_AT)),
             ])
-            // Closed (or reopened) in the meantime
             if (openingZoomRef.current !== zoom) return
             openingZoomRef.current = null
             dialog.classList.remove("is-zooming")
@@ -127,7 +110,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
         isOpen: () => dialogRef.current?.open ?? false,
     }))
 
-    /** Stops any open or close animation, so the next opening starts clean */
     function resetAnimationState() {
         openingZoomRef.current?.cancel()
         openingZoomRef.current = null
@@ -142,12 +124,10 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
         dragRef.current = null
     }
 
-    /** The window fades away while its outline goes back into the button: the opening, reversed and faster */
     async function close() {
         const dialog = dialogRef.current
         if (!dialog?.open || dialog.classList.contains("is-closing")) return
 
-        // Still zooming in, nothing visible to animate out yet
         if (dialog.classList.contains("is-zooming")) {
             closeImmediately()
             return
@@ -170,7 +150,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
 
         await Promise.all([fadeOut.finished.catch(() => {}), zoom?.finished])
 
-        // Skip if the browser already closed it in the meantime (see onClose)
         if (fadeOutRef.current === fadeOut) closeImmediately()
     }
 
@@ -179,21 +158,16 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
             ref={dialogRef}
             className={className}
             onClick={(event) => {
-                // Only a click on the backdrop lands on the dialog itself
                 if (modal && event.target === event.currentTarget) close()
             }}
             onKeyDown={(event) => {
-                // A non-modal dialog has no cancel event
                 if (!modal && event.key === "Escape") close()
             }}
             onCancel={(event) => {
-                // Esc closes with the same animation as the ✖ button
                 event.preventDefault()
                 close()
             }}
             onClose={() => {
-                // Browsers let a page hold back Esc only once per user interaction: a second Esc
-                // closes the dialog natively, mid-animation. Clean up so it doesn't reopen faded out.
                 resetAnimationState()
             }}
         >
@@ -208,7 +182,6 @@ export function ZoomDialog({ ref, title, openerRef, modal = true, className, onO
                 onPointerMove={handleTitlePointerMove}
                 onPointerUp={handleTitlePointerUp}
                 onPointerCancel={handleTitlePointerUp}
-                // Back to the middle of the screen
                 onDoubleClick={() => moveTo(0, 0)}
             >
                 {title}

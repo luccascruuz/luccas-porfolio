@@ -9,7 +9,6 @@ import { COMMANDS, findCommand, runCommand, type CommandActions } from "../lib/c
 import { ZoomDialog, type ZoomDialogHandle } from "./ZoomDialog"
 
 export type TerminalHandle = {
-    /** Opens the terminal, or closes it when it is already open */
     toggle: () => void
 }
 
@@ -20,22 +19,17 @@ type Line =
 
 type TerminalProps = {
     ref?: Ref<TerminalHandle>
-    /** The button that opens it: the window grows out of it */
     openerRef: RefObject<HTMLElement | null>
     actionsRef: RefObject<CommandActions | null>
-    /** LUC.IA wipes the page; resolves once the page is back */
     onTakeOver: () => Promise<void>
 }
 
 const PROMPT = "$"
-/** The only folder, where LUC.IA lives */
 const AI_FOLDER = "ia"
 const AI_PROMPT = `~/${AI_FOLDER} $`
 const AI_PROGRAM = "luc-ia.exe"
-/** LUC.IA "types" each line, so the conversation reads like one */
 const AI_LINE_DELAY = 700
 const TAKEOVER_LINE_DELAY = 300
-/** `luccas.balls(20)`, `balls(20)` and `balls 20` all work, so what's learned in the console works here */
 const COMMAND_PATTERN = /^(?:luccas\.)?([^\s(]+)\s*(?:\(\s*["']?([^)"']*?)["']?\s*\))?\s*(.*)$/i
 
 function findTerminalCommand(name: string) {
@@ -44,7 +38,6 @@ function findTerminalCommand(name: string) {
     )
 }
 
-/** Every command, named in both languages, for the Tab completion */
 const COMPLETIONS: Record<Language, string>[] = [
     ...COMMANDS.map((command) => command.names),
     ...Object.values(TERMINAL_COMMANDS),
@@ -59,10 +52,6 @@ function commonPrefix(words: string[]) {
     })
 }
 
-/**
- * A pixel-art terminal that floats over the page, so the commands can be seen working as they run.
- * It understands the same commands as the `luccas` object in the console.
- */
 export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalProps) {
     const { language, t } = useLanguage()
     const messages = terminalMessages[language]
@@ -78,11 +67,9 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
     const [cursor, setCursor] = useState(0)
     const [isFocused, setIsFocused] = useState(false)
 
-    // The conversation with LUC.IA: inside its folder, every line typed is an answer
     const [folder, setFolder] = useState<typeof AI_FOLDER | null>(null)
     const [isAiTyping, setIsAiTyping] = useState(false)
     const stepRef = useRef<StepId>("start")
-    /** While LUC.IA talks or takes over, what's typed waits */
     const isBusyRef = useRef(false)
     const timersRef = useRef<number[]>([])
     useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
@@ -95,7 +82,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         },
     }))
 
-    // The newest line is always in view
     useEffect(() => {
         const screen = screenRef.current
         if (screen) screen.scrollTop = screen.scrollHeight
@@ -110,7 +96,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         timersRef.current.push(window.setTimeout(callback, delay))
     }
 
-    /** LUC.IA says each line after a pause, then `then` runs */
     function aiSay(texts: string[], then?: () => void) {
         isBusyRef.current = true
         setIsAiTyping(true)
@@ -147,7 +132,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         })
     }
 
-    /** The terminal prints the hack while the page glitches; once it's back, LUC.IA owns up */
     function takeOver() {
         isBusyRef.current = true
         const pageIsBack = onTakeOver()
@@ -157,7 +141,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         pageIsBack.then(() => aiSay(aiChatMessages[language].restored, leaveAiFolder))
     }
 
-    /** Inside LUC.IA's folder: a few commands still work, anything else is an answer */
     function answer(typed: string, terminalCommand: TerminalCommand | undefined) {
         if (terminalCommand === "clear") {
             setLines([])
@@ -175,7 +158,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
 
     function changeFolder(target: string) {
         const folderName = target.trim().replace(/\/$/, "").toLowerCase()
-        // Already at home
         if (!folderName || folderName === "~" || folderName === ".." || folderName === "/") return
         if (folderName === AI_FOLDER) enterAiFolder()
         else print(line("error", messages.folderNotFound(target.trim())))
@@ -193,7 +175,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
     function updateValue(nextValue: string, nextCursor = nextValue.length) {
         setValue(nextValue)
         setCursor(nextCursor)
-        // The input keeps its own caret: move it too, so typing continues at the block cursor
         requestAnimationFrame(() => inputRef.current?.setSelectionRange(nextCursor, nextCursor))
     }
 
@@ -242,11 +223,9 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         }
     }
 
-    /** Completes the command; one command matching in both languages counts as one match */
     function complete() {
         const prefix = value.trim().toLowerCase()
         if (!prefix) return
-        // The name in the page's language when it matches, otherwise the one in the other language
         const names = COMPLETIONS.flatMap((names) => {
             if (names[language].startsWith(prefix)) return [names[language]]
             const other = names[language === "pt" ? "en" : "pt"]
@@ -286,7 +265,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
         setCursor(inputRef.current?.selectionStart ?? value.length)
     }
 
-    /** The command list, with every command clickable: typing is optional */
     function renderHelp(helpLanguage: Language) {
         const helpMessages = terminalMessages[helpLanguage]
         const rows = [
@@ -298,7 +276,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
             })),
             ...(Object.keys(TERMINAL_COMMANDS) as TerminalCommand[]).map((command, index) => ({
                 name: TERMINAL_COMMANDS[command][helpLanguage],
-                // The only folder there is, so a click goes somewhere
                 run: command === "cd" ? `cd ${AI_FOLDER}` : TERMINAL_COMMANDS[command][helpLanguage],
                 description: helpMessages.descriptions[command],
                 isFirstOfTerminal: index === 0,
@@ -333,7 +310,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
             className="terminal"
             onOpen={handleOpen}
         >
-            {/* Clicking anywhere on the screen goes back to typing, unless some text is being selected */}
             <div
                 ref={screenRef}
                 className="terminal-screen"
@@ -362,7 +338,6 @@ export function Terminal({ ref, openerRef, actionsRef, onTakeOver }: TerminalPro
 
                 <label className="terminal-input-line">
                     <span className="terminal-prompt" aria-hidden="true">{folder ? AI_PROMPT : PROMPT} </span>
-                    {/* The visible text, with a block cursor; the real input sits on top of it, invisible */}
                     <span className="terminal-typed" aria-hidden="true">
                         {value.slice(0, cursor)}
                         <span className={isFocused ? "terminal-cursor is-blinking" : "terminal-cursor"}>

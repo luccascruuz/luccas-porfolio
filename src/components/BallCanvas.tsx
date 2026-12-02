@@ -6,12 +6,10 @@ import { prefersReducedMotion } from "../lib/motion"
 export type BallObstacle = {
     ref: RefObject<HTMLElement | null>
     cornerRadius: number
-    /** Hard hits on an obstacle with an id are reported through onImpact */
     id?: string
 }
 
 export type BallCanvasHandle = {
-    /** Adds balls at random spots on the screen */
     addBalls: (count: number) => void
     rain: (kind: BallKind, count: number) => void
     popAll: () => void
@@ -23,21 +21,14 @@ export type BallCanvasHandle = {
 type BallCanvasProps = {
     ref?: Ref<BallCanvasHandle>
     obstacles: BallObstacle[]
-    /** While true the balls pass through the obstacles, e.g. while the page slides away */
     ignoreObstaclesRef: RefObject<boolean>
     onImpact?: (id: string, speed: number) => void
     onLimit?: () => void
 }
 
-/** A click that lands on these does its own thing: it never adds or grabs a ball */
 const INTERACTIVE = "button, a, dialog, .container-info"
-/** The click that follows letting go of a ball must not add a new one */
 const CLICK_AFTER_RELEASE = 300
 
-/**
- * Balls added on each click, bouncing in the background:
- * soccer balls in Portuguese, American footballs in English. They can be grabbed and thrown.
- */
 export function BallCanvas({ ref, obstacles, ignoreObstaclesRef, onImpact, onLimit }: BallCanvasProps) {
     const { language } = useLanguage()
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -107,7 +98,6 @@ export function BallCanvas({ ref, obstacles, ignoreObstaclesRef, onImpact, onLim
         function handlePointerDown(event: PointerEvent) {
             if (event.button !== 0 || !isOnBackground(event)) return
             if (!simulation.grab(event.clientX, event.clientY)) return
-            // No text selection or native drag while holding a ball
             event.preventDefault()
             heldPointer = event.pointerId
             root.classList.add("is-holding-ball")
@@ -118,7 +108,6 @@ export function BallCanvas({ ref, obstacles, ignoreObstaclesRef, onImpact, onLim
                 simulation.drag(event.clientX, event.clientY)
                 return
             }
-            // An open hand over a ball hints that it can be picked up
             if (event.pointerType === "mouse") {
                 root.classList.toggle(
                     "is-over-ball",
@@ -136,7 +125,6 @@ export function BallCanvas({ ref, obstacles, ignoreObstaclesRef, onImpact, onLim
         }
 
         function handleClick(event: MouseEvent) {
-            // detail is 0 for clicks made with the keyboard
             if (event.detail === 0 || (event.target as Element).closest("dialog, .wiped-page")) return
             if (performance.now() - releasedAt < CLICK_AFTER_RELEASE) return
             simulation.addBall(event.clientX, event.clientY)

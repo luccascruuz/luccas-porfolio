@@ -14,10 +14,6 @@ const BALL_COLORS = {
     leatherOutline: [52, 24, 6],
 } satisfies Record<string, Color>
 
-/**
- * Returns the color of one sprite pixel, or null when it is transparent.
- * (x, y) is the pixel relative to the sprite center; (u, v) is the same point rotated with the ball.
- */
 export type BallPixel = (x: number, y: number, u: number, v: number) => Color | null
 
 function isInsideRegularPolygon(x: number, y: number, centerX: number, centerY: number, radius: number, sides: number, rotation: number) {
@@ -90,7 +86,6 @@ const COIN_COLORS = {
     symbol: [176, 112, 16],
 } satisfies Record<string, Color>
 
-/** Pixels of the "$" on the coin, 5 wide and 9 tall, centered */
 const DOLLAR = [
     "..#..",
     ".####",
@@ -103,7 +98,6 @@ const DOLLAR = [
     "..#..",
 ]
 
-/** A gold coin with a "$", for the "pix" easter egg. It rotates with the ball like the soccer ball. */
 export const getCoinPixel: BallPixel = (x, y, u, v) => {
     const radius = BALL_SPRITE_SIZE / 2 - 1.5
     const distance = Math.hypot(x, y)

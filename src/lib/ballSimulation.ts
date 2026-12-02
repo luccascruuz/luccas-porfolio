@@ -9,28 +9,18 @@ import {
 
 const BALL_SPEED = 220
 const BALL_LIMIT = 50
-/** A new ball grows in from 60% of its size instead of appearing out of nowhere */
 const SPAWN_DURATION = 0.15
 const SPAWN_SCALE = 0.6
-/** Popped balls shrink away instead of vanishing */
 const POP_DURATION = 0.2
-/** Rotations drawn ahead of time for each ball: 64 steps of 5.6°, finer than the 24px sprite can show */
 const SPRITE_ANGLES = 64
 const SPRITE_ANGLE_STEP = (Math.PI * 2) / SPRITE_ANGLES
 
-/** Gravity, in px/s², when the Konami code turns it on (and for the coins that rain down) */
 const GRAVITY = 1400
-/** Share of the speed a ball keeps when it bounces with gravity on, so it settles down */
 const RESTITUTION = 0.78
-/** Slows the balls down with gravity on, so they come to rest */
 const AIR_DRAG = 0.35
-/** How fast a thrown ball goes back to cruising speed, per second */
 const SPEED_RECOVERY = 1.2
-/** A thrown ball never goes faster than this */
 const MAX_THROW_SPEED = 1800
-/** How much of the pointer's recent path is used to measure the throw */
 const THROW_SAMPLE_WINDOW = 90
-/** A hit harder than this is reported, so the card can react to it */
 const IMPACT_SPEED = 480
 
 export type BallKind = "soccer" | "football" | "coin"
@@ -43,10 +33,6 @@ const SPRITE_PIXELS: Record<BallKind, BallPixel> = {
 
 const spriteSheets = new Map<BallKind, HTMLCanvasElement>()
 
-/**
- * Every rotation of a ball side by side in one canvas, built once per ball type on first use.
- * Drawing a ball is then a single drawImage instead of computing its 576 pixels on every frame.
- */
 function getSpriteSheet(kind: BallKind) {
     const cached = spriteSheets.get(kind)
     if (cached) return cached
@@ -84,7 +70,6 @@ function getSpriteSheet(kind: BallKind) {
     return sheet
 }
 
-/** One upright ball as an image URL, for the ball the avatar juggles */
 export function getBallSpriteUrl(kind: BallKind) {
     const canvas = document.createElement("canvas")
     canvas.width = canvas.height = BALL_SPRITE_SIZE
@@ -98,7 +83,6 @@ export function ballKindFor(language: Language): BallKind {
 
 type Obstacle = { rect: DOMRect; cornerRadius: number; id?: string }
 
-/** -1 pulls the balls up, 1 down, 0 lets them float at a constant speed */
 export type Gravity = -1 | 0 | 1
 
 type Ball = {
@@ -107,43 +91,30 @@ type Ball = {
     velocityX: number
     velocityY: number
     angle: number
-    /** Seconds since the ball was added */
     age: number
-    /** Null follows the language of the page */
     kind: BallKind | null
-    /** Falls from the top and leaves through the bottom of the screen */
     isRain: boolean
     isHeld: boolean
-    /** Seconds since it started popping, or null */
     popAge: number | null
 }
 
 type PointerSample = { x: number; y: number; time: number }
 
-/** Strong ease-out, close to cubic-bezier(0.23, 1, 0.32, 1) */
 function easeOut(progress: number) {
     return 1 - (1 - progress) ** 4
 }
 
-/** Diagonal directions only, so a ball never gets stuck bouncing straight up and down */
 function randomDiagonal() {
     return Math.PI / 6 + Math.random() * (Math.PI / 6) + Math.floor(Math.random() * 4) * (Math.PI / 2)
 }
 
 type BallSimulationOptions = {
     getLanguage: () => Language
-    /** Rectangles the balls bounce on, read again on every frame */
     getObstacles: () => Obstacle[]
-    /** A ball hit an obstacle with an id hard, e.g. after being thrown */
     onImpact?: (id: string, speed: number) => void
-    /** Someone tried to add a ball past the limit */
     onLimit?: () => void
 }
 
-/**
- * Pixel art balls bouncing on the screen edges and on the obstacles. They can be grabbed and thrown.
- * Runs outside React: the balls change 60 times per second and never need a render.
- */
 export function createBallSimulation(
     canvas: HTMLCanvasElement,
     { getLanguage, getObstacles, onImpact, onLimit }: BallSimulationOptions
@@ -177,7 +148,6 @@ export function createBallSimulation(
         const frame = ((Math.round(ball.angle / SPRITE_ANGLE_STEP) % SPRITE_ANGLES) + SPRITE_ANGLES) % SPRITE_ANGLES
         const growth = Math.min(1, ball.age / SPAWN_DURATION)
         let size = ballSize * (SPAWN_SCALE + (1 - SPAWN_SCALE) * easeOut(growth))
-        // Picked up, it comes a little closer
         if (ball.isHeld) size *= 1.15
         if (ball.popAge !== null) {
             const progress = Math.min(1, ball.popAge / POP_DURATION)
@@ -192,7 +162,6 @@ export function createBallSimulation(
         context.globalAlpha = 1
     }
 
-    /** Bounces the velocity off a surface with normal (normalX, normalY), returning the impact speed */
     function reflect(ball: Ball, normalX: number, normalY: number, restitution: number) {
         const dot = ball.velocityX * normalX + ball.velocityY * normalY
         if (dot >= 0) return 0
@@ -214,7 +183,6 @@ export function createBallSimulation(
             reflect(ball, -1, 0, restitution)
         }
 
-        // Raining coins come in from above the screen and leave through the bottom
         if (ball.isRain) return
 
         if (ball.y < radius) {
@@ -242,7 +210,6 @@ export function createBallSimulation(
             ball.x = closestX + normalX * (radius + cornerRadius)
             ball.y = closestY + normalY * (radius + cornerRadius)
         } else {
-            // The center is inside the rectangle: push it out through the closest side
             const sides = [
                 { distance: ball.x - rect.left, normalX: -1, normalY: 0 },
                 { distance: rect.right - ball.x, normalX: 1, normalY: 0 },
@@ -261,7 +228,6 @@ export function createBallSimulation(
     }
 
     function updateBallAngle(ball: Ball, deltaTime: number, kind: BallKind) {
-        // A soccer ball (or a coin) rolls; an American football points where it is going
         if (kind !== "football") {
             ball.angle += (ball.velocityX / getBallRadius()) * 0.5 * deltaTime
             return
@@ -272,7 +238,6 @@ export function createBallSimulation(
         ball.angle += difference * Math.min(1, deltaTime * 8)
     }
 
-    /** Without gravity every ball cruises at the same speed: a thrown one slows back down to it */
     function recoverCruisingSpeed(ball: Ball, deltaTime: number) {
         const speed = Math.hypot(ball.velocityX, ball.velocityY)
         if (speed < 1) {
@@ -389,13 +354,11 @@ export function createBallSimulation(
         start()
     }
 
-    /** Things falling from the top of the screen, bouncing on the card on the way down */
     function rain(kind: BallKind, count: number) {
         const width = canvas.clientWidth
         for (let index = 0; index < count; index++) {
             balls.push({
                 x: ballSize / 2 + Math.random() * (width - ballSize),
-                // Staggered above the screen, so they don't all land at once
                 y: -ballSize - Math.random() * canvas.clientHeight * 1.2,
                 velocityX: (Math.random() - 0.5) * 160,
                 velocityY: Math.random() * 120,
@@ -410,7 +373,6 @@ export function createBallSimulation(
         start()
     }
 
-    /** Every ball shrinks away */
     function popAll() {
         balls.forEach((ball) => {
             if (ball.popAge === null) ball.popAge = 0
@@ -422,13 +384,11 @@ export function createBallSimulation(
 
     function findBallAt(x: number, y: number) {
         const reach = getBallRadius() * 1.2
-        // The last ball drawn is the one on top
         return [...balls].reverse().find(
             (candidate) => candidate.popAge === null && Math.hypot(candidate.x - x, candidate.y - y) < reach
         )
     }
 
-    /** Picks up the ball under the pointer, if any. Returns whether one was picked up. */
     function grab(x: number, y: number) {
         const ball = findBallAt(x, y)
         if (!ball) return false
@@ -452,7 +412,6 @@ export function createBallSimulation(
         pointerSamples = pointerSamples.filter((sample) => now - sample.time <= THROW_SAMPLE_WINDOW)
     }
 
-    /** Lets go of the ball, throwing it with the speed the pointer had */
     function release() {
         const ball = heldBall
         if (!ball) return

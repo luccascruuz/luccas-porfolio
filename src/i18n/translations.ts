@@ -1,6 +1,5 @@
 export type Language = "en" | "pt"
 
-/** Text that changes with the language. Plain strings are the same in both. */
 type Localized = Record<Language, string>
 export type Text = string | Localized
 

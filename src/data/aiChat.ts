@@ -1,15 +1,8 @@
 import type { Language } from "../i18n/translations"
 
-/**
- * The conversation with LUC.IA, the AI living in the terminal's "ia" folder.
- * Every question is answered with yes or no; some paths end well, others with LUC.IA taking over
- * the site for a few seconds.
- */
-
 type Lines = Record<Language, string[]>
 
 type Question = { say: Lines; yes: StepId; no: StepId }
-/** "leave" closes the conversation; "hack" takes the site over. The effect runs before it ends. */
 type Ending = { say: Lines; end: "leave" | "hack"; effect?: "hire" | "night" }
 export type ChatStep = Question | Ending
 
@@ -190,7 +183,6 @@ export const AI_CHAT: Record<StepId, ChatStep> = {
     },
 }
 
-/** Everything LUC.IA says outside the questions */
 export const aiChatMessages: Record<Language, {
     connecting: string
     notUnderstood: string
@@ -234,7 +226,6 @@ export const aiChatMessages: Record<Language, {
 const YES = new Set(["s", "sim", "y", "yes", "yeah", "ss", "claro", "sure"])
 const NO = new Set(["n", "nao", "não", "no", "nope", "nah"])
 
-/** The answer to a yes or no question, or null when it isn't one */
 export function parseAnswer(text: string): "yes" | "no" | null {
     const answer = text.trim().toLowerCase().replace(/[.!?]+$/, "")
     if (YES.has(answer)) return "yes"

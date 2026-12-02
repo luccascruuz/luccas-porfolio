@@ -1,8 +1,6 @@
 import { DEFAULT_LOOK, loadPixelArt, lookPixel, type Color, type Look } from "./pixelArt"
 
-/** Each art pixel becomes 2×2 favicon pixels: 44×44, sharp at the usual 16 to 32px */
 const FAVICON_SCALE = 2
-/** Open, open, closed: a blink */
 const BLINK_FRAMES = [0, 0, 1]
 const FRAME_DURATION = 700
 const WELCOME_BACK_DURATION = 2500
@@ -23,10 +21,6 @@ function drawFavicon(art: Color[][], look: Look) {
 
 type TabTexts = { away: string; back: string }
 
-/**
- * While the visitor is on another tab, the title calls them back and the favicon takes off its
- * sunglasses and blinks. Coming back, the title thanks them for a moment.
- */
 export function watchTabPresence(artSource: string, getTexts: () => TabTexts) {
     const title = document.title
     const icon = document.querySelector<HTMLLinkElement>("link[rel~='icon']")

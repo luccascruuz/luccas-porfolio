@@ -1,6 +1,5 @@
 import type { Language } from "../i18n/translations"
 
-/** What the avatar says, and the page shows, when an easter egg is found */
 export const easterEggMessages: Record<Language, {
     tooManyBalls: string
     kickUps: string

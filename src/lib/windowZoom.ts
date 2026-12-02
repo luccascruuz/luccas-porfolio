@@ -11,19 +11,10 @@ const OUTLINE_RADIUS = 8
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 
 export type ZoomAnimation = {
-    /** Resolves with true when the lead outline arrives, or false if it was cancelled */
     finished: Promise<boolean>
     cancel: () => void
 }
 
-/**
- * Outlines that grow from one rectangle to another, like opening a window in old operating systems.
- *
- * Each outline is an SVG rect moved with a transform, so no
- * layout runs during the animation. The transform lives inside the SVG because
- * `non-scaling-stroke` only compensates SVG transforms: that keeps the border at 3px at any scale.
- * The layer is a popover so it sits in the top layer, above an open <dialog> and its backdrop.
- */
 export function playWindowZoom(fromRect: DOMRect, toRect: DOMRect, duration: number, easing: string): ZoomAnimation {
     const layer = document.createElement("div")
     layer.className = "zoom-layer"
@@ -36,7 +27,6 @@ export function playWindowZoom(fromRect: DOMRect, toRect: DOMRect, duration: num
         layer.showPopover()
     }
 
-    // Drawn at the larger rectangle and only ever scaled down, so the rounded corners never stretch
     const base = fromRect.width * fromRect.height > toRect.width * toRect.height ? fromRect : toRect
     const transformTo = (rect: DOMRect) =>
         `translate(${rect.left - base.left}px, ${rect.top - base.top}px) ` +
@@ -61,8 +51,6 @@ export function playWindowZoom(fromRect: DOMRect, toRect: DOMRect, duration: num
                 { opacity, offset: 0.8 },
                 { transform: transformTo(toRect), opacity: 0 },
             ],
-            // "both" keeps the last frame (invisible) once it ends; without it the rect would fall
-            // back to its own attributes, a full-size opaque outline, until the trail finishes
             { duration, delay: index * ZOOM_TRAIL_DELAY, easing, fill: "both" }
         )
         animation.finished.then(() => outline.remove(), () => outline.remove())

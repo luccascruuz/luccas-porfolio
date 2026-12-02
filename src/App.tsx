@@ -26,23 +26,16 @@ import { useSecretCodes, type SecretWord } from "./lib/useSecretCodes"
 
 type Swing = { id: number; direction: 1 | -1 }
 
-/** Switching the language this many times in a row breaks the elevator down */
 const ELEVATOR_SPAM_CLICKS = 5
 const ELEVATOR_SPAM_WINDOW = 8000
-/** Where the page gets stuck, in vh, and how long the sign stays up after the shaking */
 const ELEVATOR_STUCK_AT = 40
 const ELEVATOR_STUCK_PAUSE = 700
-/** Thrown balls that hit the card this many times, close together, make the avatar juggle */
 const CARD_HITS_FOR_KICK_UPS = 5
 const CARD_HITS_WINDOW = 20_000
-/** Hard hits closer than this swing the card only once */
 const IMPACT_SWING_COOLDOWN = 450
-/** The fall of the name's letters, see letter-fall in style.css, plus the longest delay */
 const LETTER_DROP_DURATION = 2800 + 180
-/** Coins in the "pix" rain, and balls added if there are too few to show the gravity flip */
 const PIX_COINS = 40
 const MIN_BALLS_FOR_GRAVITY = 8
-/** LUC.IA's takeover: the page glitches while the terminal prints the hack, then it's gone for 3s */
 const TAKEOVER_GLITCH_DURATION = 2000
 const TAKEOVER_WIPE_DURATION = 3000
 
@@ -68,7 +61,6 @@ export default function App() {
     const terminalRef = useRef<TerminalHandle>(null)
     const terminalButtonRef = useRef<HTMLButtonElement>(null)
 
-    // True while the page slides in or out; also makes the balls ignore the card and the flag
     const isTransitioningRef = useRef(false)
 
     const [swing, setSwing] = useState<Swing | null>(null)
@@ -96,7 +88,6 @@ export default function App() {
         setSwing(null)
     }, [])
 
-    /** Everything on the card bounces and sways for a moment, as if hanging on strings */
     const startSwing = useCallback((direction: Swing["direction"]) => {
         clearTimeout(stopSwingTimeoutRef.current)
         swingIdRef.current += 1
@@ -110,7 +101,6 @@ export default function App() {
         languageRef.current = language
     }, [language])
 
-    /** A thrown ball that hits the card hard makes it swing; a few in a row and the avatar juggles */
     function handleBallImpact(id: string) {
         if (id !== "card" || isTransitioningRef.current) return
         const now = performance.now()
@@ -119,7 +109,6 @@ export default function App() {
             startSwing(1)
         }
 
-        // Only thrown balls count: with gravity on, every ball landing on the card hits it hard
         if (ballsRef.current?.getGravity() !== 0) return
         const hits = [...cardHitsRef.current.filter((time) => now - time < CARD_HITS_WINDOW), now]
         if (hits.length < CARD_HITS_FOR_KICK_UPS) {
@@ -130,7 +119,6 @@ export default function App() {
         avatarRef.current?.kickUps(messages.kickUps)
     }
 
-    /** Past 50 balls the avatar gets scared and they all pop */
     function handleBallLimit() {
         avatarRef.current?.scare()
         avatarRef.current?.say(messages.tooManyBalls)
@@ -167,10 +155,6 @@ export default function App() {
         avatarRef.current?.say(isNight ? messages.nightOn : messages.dayOn)
     }
 
-    /**
-     * LUC.IA takes the site over: the page glitches, then it's replaced by a bare 404 for a few
-     * seconds, and everything comes back. Resolves once the page is back.
-     */
     async function takeOver() {
         if (isTakenOverRef.current) return
         isTakenOverRef.current = true
@@ -191,7 +175,6 @@ export default function App() {
         setIsWiped(false)
         document.title = title
         isTakenOverRef.current = false
-        // Spoken in the language of when it's back
         avatarRef.current?.say(easterEggMessages[languageRef.current].takeoverRelief)
     }
 
@@ -205,7 +188,6 @@ export default function App() {
 
     useSecretCodes({ onKonami: toggleGravity, onWord: handleSecretWord })
 
-    // The console and the terminal always call the handlers of the latest render, in the current language
     const commandActionsRef = useRef<CommandActions | null>(null)
     useEffect(() => {
         commandActionsRef.current = {
@@ -233,7 +215,6 @@ export default function App() {
         []
     )
 
-    /** A triple click on the name snaps the strings: the letters fall to the floor and climb back */
     function handleNameClick(event: ReactMouseEvent) {
         const name = nameRef.current
         if (event.detail !== 3 || nameDrop || !name || prefersReducedMotion()) return
@@ -247,10 +228,8 @@ export default function App() {
         if (hasGreeted) return
         hasGreeted = true
         printConsoleGreeting(pixelArtMe, translations[language].consoleGreeting)
-        // Only once, in the language of the first visit
     }, [])
 
-    // The page drops in from the top. The class was added by a script in index.html, before React loaded.
     useEffect(() => {
         const root = document.documentElement
         const home = homeRef.current
@@ -283,7 +262,6 @@ export default function App() {
         }
     }, [startSwing, stopSwing])
 
-    /** The page leaves the screen like an elevator and comes back in the other language */
     async function handleLanguageClick() {
         const home = homeRef.current
         if (!home || isTransitioningRef.current) return
@@ -316,7 +294,6 @@ export default function App() {
                 )
             await slideOut.finished
 
-            // Render the new language before the page comes back
             flushSync(() => {
                 setLanguage(nextLanguage)
                 startSwing(direction)
@@ -335,10 +312,6 @@ export default function App() {
         }
     }
 
-    /**
-     * Too many trips: the elevator jams halfway, shakes, shows a sign, then drops the rest of the way.
-     * Returns that last drop, so the switch carries on from there.
-     */
     async function breakDownElevator(home: HTMLElement, direction: 1 | -1) {
         const stuckAt = `translateY(${direction * ELEVATOR_STUCK_AT}vh)`
         const jam = home.animate([{ transform: "translateY(0)" }, { transform: stuckAt }], {
@@ -358,7 +331,6 @@ export default function App() {
         await wait(ELEVATOR_STUCK_PAUSE)
         setIsElevatorBroken(false)
 
-        // Gives way: speeds up as it falls instead of easing out
         const drop = home.animate([{ transform: stuckAt }, { transform: `translateY(${direction * 100}vh)` }], {
             duration: SLIDE_DURATION,
             easing: "cubic-bezier(.55, 0, 1, .45)",
@@ -460,7 +432,6 @@ export default function App() {
                 onTakeOver={takeOver}
             />
 
-            {/* What's left after LUC.IA's takeover: a bare page, with no styles at all */}
             {isWiped && (
                 <div className="wiped-page" role="alert">
                     <h1>{messages.wipedTitle}</h1>

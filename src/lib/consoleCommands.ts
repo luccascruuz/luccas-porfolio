@@ -20,7 +20,6 @@ declare global {
     }
 }
 
-/** A small API for curious developers who open the console: `luccas.help()` */
 export function installConsoleCommands(getLanguage: () => Language, getActions: () => CommandActions | null) {
     const help = () => {
         const language = getLanguage()

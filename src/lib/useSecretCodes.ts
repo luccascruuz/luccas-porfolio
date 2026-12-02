@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react"
 
 const KONAMI_CODE = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"]
 
-/** Words typed anywhere on the page, in either language, and the easter egg each one plays */
 const SECRET_WORDS = {
     hire: "tie",
     contrata: "tie",
@@ -22,7 +21,6 @@ type SecretCodeHandlers = {
     onWord: (word: SecretWord) => void
 }
 
-/** Listens for the Konami code and for secret words typed on the page (there are no text fields) */
 export function useSecretCodes(handlers: SecretCodeHandlers) {
     const handlersRef = useRef(handlers)
     useEffect(() => {
@@ -47,7 +45,6 @@ export function useSecretCodes(handlers: SecretCodeHandlers) {
                     handlersRef.current.onKonami()
                 }
             } else {
-                // A wrong key can still be the start of a new attempt
                 konamiProgress = key === KONAMI_CODE[0] ? 1 : 0
             }
 

@@ -1,5 +1,4 @@
 :root {
-    /* Strong ease-out for anything entering, leaving or responding to a press */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -8,24 +7,15 @@
 }
 
 html {
-    /* No gray flash on tap: every control has its own :active feedback */
     -webkit-tap-highlight-color: transparent;
-    /* No font inflation when the phone turns to landscape */
     -webkit-text-size-adjust: 100%;
 }
 
-/*
- * Taps fire right away, without waiting to see if it's a double-tap zoom. The whole page is a tap
- * target (each tap adds a ball) and the avatar is meant to be tapped repeatedly, so double-tap zoom
- * would keep firing by accident. Pinch zoom still works. Set on the dialog too because touch-action
- * stops at scroll containers.
- */
 html,
 dialog {
     touch-action: manipulation;
 }
 
-/* Lock the page behind an open window (the terminal floats over the page and leaves it usable) */
 html:has(dialog:modal) {
     overflow: hidden;
 }
@@ -44,7 +34,6 @@ dialog {
     border-radius: 1rem;
     border: 4px solid #000;
     width: 50%;
-    /* Scrolling to the end of the window bounces inside it instead of moving the page behind */
     overscroll-behavior: contain;
 }
 
@@ -91,7 +80,6 @@ h3 {
     }
 }
 
-/* Long-press on a control doesn't select its label */
 .button,
 .button-language,
 .avatar {
@@ -99,24 +87,20 @@ h3 {
     -webkit-user-select: none;
 }
 
-/* ...or offer to save the flag, which is a button here */
 .button-language img {
     -webkit-touch-callout: none;
 }
 
-/* Press feedback on everything clickable */
 .button:active,
 .button-language:active,
 .avatar:active {
     transform: scale(0.97);
 }
 
-/* Large cards: the same 0.97 would shrink them by many pixels, so they press in more subtly */
 .project-github:active {
     transform: scale(0.99);
 }
 
-/* Like the old-OS buttons the bevel comes from: pressing flips the light and dark edges and drops the shadow */
 .button:active {
     border-color: #000 gray gray #000;
     box-shadow: none;
@@ -144,17 +128,11 @@ h3 {
     width: 70px;
     height: 50px;
     transform-origin: bottom center;
-    /*
-     * A few hops hint that the flag can be clicked, then it rests. The -2s delay puts the first hop
-     * at 2.8s, after the card has stopped swinging, so it never competes with the entrance.
-     * Then it hops every 6s, three times in all.
-     */
     animation:
         hop-height 6s -2s 3,
         hop-tilt 6s -2s 3;
 }
 
-/* A 6s cycle: still until 80%, the hop itself from 80% to 95% (0.9s) */
 @keyframes hop-height {
     0%, 80% {
         translate: 0 0;
@@ -217,7 +195,6 @@ h3 {
     }
 }
 
-/* A popover, so the outlines sit in the top layer above an open dialog */
 .zoom-layer {
     position: fixed;
     z-index: 10;
@@ -246,7 +223,6 @@ h3 {
     vector-effect: non-scaling-stroke;
 }
 
-/* While the outline grows the window is hidden, but the page already dims behind it */
 dialog.is-zooming {
     opacity: 0;
 }
@@ -264,7 +240,6 @@ dialog[open]:not(.is-zooming) {
     animation: fade-in .15s var(--ease-out);
 }
 
-/* Same animation as while zooming, so it carries on instead of restarting (and plays alone with reduced motion) */
 dialog[open]:not(.is-zooming)::backdrop {
     animation: fade-in .35s var(--ease-out);
 }
@@ -285,7 +260,6 @@ dialog[open].is-closing::backdrop {
     }
 }
 
-/* Reduced motion keeps the fades, which help notice what appeared, and drops the movement */
 @media (prefers-reduced-motion: reduce) {
     .button,
     .button-language {
@@ -355,10 +329,6 @@ dialog[open].is-closing::backdrop {
     transition: transform 160ms var(--ease-out);
 }
 
-/*
- * The canvas spills 4 art pixels past each side of the button, so the character can lean out of
- * the window. Its low resolution is scaled up without smoothing, keeping every block sharp.
- */
 .avatar-scene {
     position: absolute;
     top: calc(-4 / 22 * 100%);
@@ -382,7 +352,6 @@ dialog[open].is-closing::backdrop {
     border-radius: 0.5rem;
     background: #fff;
     box-shadow: 3px 3px 0 #000;
-    /* Grows out of the tail (12px wide, 28px from the right, 9px below) */
     transform-origin: calc(100% - 34px) calc(100% + 9px);
     animation: speech-bubble-pop .3s cubic-bezier(.34, 1.56, .64, 1);
 }
@@ -400,7 +369,6 @@ dialog[open].is-closing::backdrop {
     transform: rotate(45deg);
 }
 
-/* Leaves faster than it came (150ms vs 300ms), toward the tail it grew from */
 .speech-bubble.is-leaving {
     animation: speech-bubble-leave .15s var(--ease-out) forwards;
 }
@@ -409,7 +377,6 @@ dialog[open].is-closing::backdrop {
     display: block;
 }
 
-/* A new message in a bubble already on screen: the blur blends the old and new text into one change */
 .speech-text.is-swapping {
     animation: speech-text-swap .2s ease;
 }
@@ -450,7 +417,6 @@ dialog[open].is-closing::backdrop {
 }
 
 .container-info {
-    /* The terminal button hangs on its corner */
     position: relative;
     background: white;
     padding: 2rem 1.5rem;
@@ -537,7 +503,6 @@ dialog[open].is-closing::backdrop {
         sway var(--sway-duration, 1.6s) var(--sway-delay, 0ms) both;
 }
 
-/* The oscillation fades out within ~3 swings; smaller movements would be under a pixel */
 @keyframes swing {
     0% {
         translate: 0 0;
@@ -609,9 +574,6 @@ dialog[open].is-closing::backdrop {
     }
 }
 
-/* ---------- Easter eggs ---------- */
-
-/* An open hand over a ball hints that it can be picked up; a closed one while holding it */
 html.is-over-ball {
     cursor: grab;
 }
@@ -623,7 +585,6 @@ html.is-holding-ball * {
     -webkit-user-select: none;
 }
 
-/* Windows are dragged by their title, like in old operating systems */
 .title-dialog {
     cursor: grab;
     user-select: none;
@@ -635,7 +596,6 @@ html.is-holding-ball * {
     cursor: grabbing;
 }
 
-/* Asleep after a while without input: z's float up out of the window */
 .sleep-z {
     position: absolute;
     z-index: 1;
@@ -675,7 +635,6 @@ html.is-holding-ball * {
     }
 }
 
-/* Juggling: the ball goes up and comes back down on his head, five times */
 .kick-up-ball {
     position: absolute;
     z-index: 1;
@@ -705,7 +664,6 @@ html.is-holding-ball * {
     }
 }
 
-/* ...and the head nods up into it every time it lands */
 .is-kick-ups .avatar-scene {
     animation: head-bump .55s 5;
 }
@@ -724,7 +682,6 @@ html.is-holding-ball * {
     }
 }
 
-/* Startled by too many balls */
 .is-scared .avatar-scene {
     animation: avatar-shake .5s ease-out;
 }
@@ -750,7 +707,6 @@ html.is-holding-ball * {
     }
 }
 
-/* The elevator broke down: a sign with warning stripes */
 .elevator-sign {
     position: fixed;
     z-index: 20;
@@ -769,7 +725,6 @@ html.is-holding-ball * {
     animation: speech-bubble-pop .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* A triple click on the name snaps the strings: the letters fall, bounce once, and climb back */
 .swing-letter.is-falling,
 .is-swinging .swing-letter.is-falling {
     transform-origin: center;
@@ -821,9 +776,6 @@ html.is-holding-ball * {
     }
 }
 
-/* ---------- Terminal ---------- */
-
-/* A tiny pixel-art terminal hanging on the top right corner of the card */
 .terminal-button {
     position: absolute;
     z-index: 2;
@@ -846,7 +798,6 @@ html.is-holding-ball * {
     height: 35px;
 }
 
-/* A hard pixel shadow instead of a blurred one, so it stays pixel art */
 @media (hover: hover) and (pointer: fine) {
     .terminal-button:hover {
         filter: drop-shadow(3px 3px 0 #000);
@@ -868,7 +819,6 @@ html.is-holding-ball * {
     }
 }
 
-/* Floats in a corner without dimming the page, so the commands can be seen working */
 .terminal {
     position: fixed;
     inset: auto 1.5rem 1.5rem auto;
@@ -878,7 +828,6 @@ html.is-holding-ball * {
     padding: 0;
     border: 4px solid #000;
     border-radius: .5rem;
-    /* Above the card and its terminal button, below the window zoom outlines */
     z-index: 5;
     background: #0d0f0d;
     color: #4dff88;
@@ -892,7 +841,6 @@ html.is-holding-ball * {
     grid-template-rows: auto 1fr;
 }
 
-/* The title bar: the title and the close button share the first row */
 .terminal .title-dialog,
 .terminal .container-button-close {
     grid-row: 1;
@@ -921,7 +869,6 @@ html.is-holding-ball * {
     font-size: .75rem;
 }
 
-/* Scanlines and a soft glow, like an old monitor */
 .terminal-screen {
     grid-column: 1 / -1;
     overflow-y: auto;
@@ -956,7 +903,6 @@ html.is-holding-ball * {
     color: #ffd99b;
 }
 
-/* Keeps the space after the "$", which a flex item would otherwise drop */
 .terminal-prompt {
     white-space: pre;
 }
@@ -976,7 +922,6 @@ html.is-holding-ball * {
     margin: 0;
 }
 
-/* Every command in the help can be clicked instead of typed */
 .terminal-command {
     min-width: 11ch;
     padding: 0;
@@ -1008,7 +953,6 @@ html.is-holding-ball * {
     white-space: pre;
 }
 
-/* A block cursor over the character it sits on; outlined while the terminal isn't focused */
 .terminal-cursor {
     outline: 1px solid #4dff88;
     outline-offset: -1px;
@@ -1029,7 +973,6 @@ html.is-holding-ball * {
     }
 }
 
-/* The real input, invisible on top of the line: it takes the typing, the line above shows it */
 .terminal-input {
     position: absolute;
     inset: 0;
@@ -1037,7 +980,6 @@ html.is-holding-ball * {
     padding: 0;
     border: 0;
     opacity: 0;
-    /* 16px keeps phones from zooming in when it gets the focus */
     font: 16px monospace;
 }
 
@@ -1056,8 +998,6 @@ html.is-holding-ball * {
     }
 }
 
-/* ---------- LUC.IA, the AI in the terminal's "ia" folder ---------- */
-
 .terminal-line.is-ai,
 .terminal-ai-name {
     color: #7fd8ff;
@@ -1072,7 +1012,6 @@ html.is-holding-ball * {
     font-weight: bold;
 }
 
-/* "…" growing one dot at a time while LUC.IA types */
 .terminal-typing::after {
     content: "...";
     display: inline-block;
@@ -1088,7 +1027,6 @@ html.is-holding-ball * {
     }
 }
 
-/* The takeover: everything shakes and the card glitches. At most one flash a second. */
 html.is-glitching .home-section {
     animation: glitch-shake .3s steps(3) infinite;
 }
@@ -1137,7 +1075,6 @@ html.is-glitching .terminal {
     }
 }
 
-/* After the takeover: a bare page in the browser's default look, as if the site had no styles left */
 .wiped-page {
     position: fixed;
     z-index: 50;

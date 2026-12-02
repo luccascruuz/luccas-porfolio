@@ -1,6 +1,5 @@
 import type { Language } from "../i18n/translations"
 
-/** Commands that only exist in the terminal, named in each language; both names work in both */
 export const TERMINAL_COMMANDS = {
     help: { en: "help", pt: "ajuda" },
     clear: { en: "clear", pt: "limpar" },

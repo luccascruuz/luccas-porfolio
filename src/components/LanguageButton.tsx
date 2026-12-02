@@ -8,7 +8,6 @@ type LanguageButtonProps = {
     flagRef?: Ref<HTMLImageElement>
 }
 
-/** Shows the flag of the other language */
 export function LanguageButton({ onClick, flagRef }: LanguageButtonProps) {
     const { language, t } = useLanguage()
 
